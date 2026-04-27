@@ -1,237 +1,205 @@
-# Roadmap
+# 🗺️ Roadmap
 
-## Architecture Principle: Adapter Layer
-
-All providers use the **Provider Registry** pattern. Adding a new vendor = implement interface + `init()` register, zero changes to existing code.
-
-## Version Overview
-
-| Version | Theme | Key Deliverables |
-|---------|-------|-----------------|
-| **v1.1** | Security & Stability | Upgrade mechanism, sandbox, confirmation, rollback, DB backup |
-| **v1.2** | Adapter Layer Refactor | Eliminate 11 hardcoded switch/case, registry pattern, SSL ACME, Slack |
-| **v1.3** | Deployment Enhancement | docker-compose, multi-env, MCP tools, env templates |
-| **v1.4** | Enterprise Features | 2FA, API Key, credential sharing, frontend completion, audit |
-| **v1.5** | Notification & Alerting | Event bus, SMTP/Bark/SMS, alert rules, notification templates |
-| **v1.6** | Monitoring & Observability | Uptime monitoring, heartbeat, Prometheus, dashboard TV |
-| **v1.7** | Ecosystem Integration | OpenClaw, Grafana, outbound webhooks, API platform, plugins |
+> DeployPilot 版本路线图 — 从安全加固到商业化
 
 ---
 
-## v1.1 — Security & Stability
+## 📍 v1.1 — 安全与稳定性（当前）
 
-### Upgrade Mechanism
-- install.sh `--upgrade` mode (binary-only replacement, preserve config/data)
-- Panel one-click upgrade API
-- `.version` file tracking
+> 修复运行时问题 + 基础安全加固 + 升级机制
 
-### Command Sandbox
-- Whitelist engine (30+ safe commands)
-- Hard blacklist (rm -rf /, shutdown, etc.)
-- Admin custom extensions
-- Global toggle (default: off)
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| 1.1 | 运行时修复（PR #36） | ✅ CI 通过 |
+| 1.2 | 升级机制（install.sh --upgrade + 面板一键升级） | 📋 计划中 |
+| 1.3 | 命令沙箱（白名单 + 黑名单 + 自定义扩展） | 📋 计划中 |
+| 1.4 | 二次确认（状态机 + 按操作类型配置 + MCP 集成） | 📋 计划中 |
+| 1.5 | 回滚增强（部署历史链 + 备份持久化 + 一键回滚） | 📋 计划中 |
+| 1.6 | 数据库自动备份（SQLite .backup + 定时 + 保留策略） | 📋 计划中 |
+| 1.7 | 登录暴力破解防护（失败锁定 + IP 限流 + CAPTCHA） | 📋 计划中 |
+| 1.8 | 优雅关机（SIGTERM 处理 + WebSocket 关闭 + 超时） | 📋 计划中 |
+| 1.9 | 请求链路追踪（X-Request-ID + 日志关联） | 📋 计划中 |
 
-### Confirmation Mechanism
-- Pending operation state machine (pending → approved/rejected/expired)
-- Per-operation-type toggle (deploy, delete, rollback, etc.)
-- MCP integration (needs_confirmation response)
-- Frontend confirmation dialog
-
-### Rollback Enhancement
-- Deployment history chain (full config snapshots)
-- Backup persistence (memory → database)
-- One-click rollback to previous version
-
-### Database Auto-Backup
-- SQLite `.backup` command implementation
-- Scheduled backups (daily)
-- Retention policy (keep last 7)
-- One-click restore API
+**相关 Issue**: #37, #38, #39, #40
 
 ---
 
-## v1.2 — Adapter Layer Refactor
+## 🏗️ v1.2 — 适配器层重构
 
-### Generic Registry Infrastructure
-- `ProviderRegistry[T]` generic registry
-- `ConfigParser` interface for provider-specific config
-- Unit test framework
+> 消除所有硬编码，建立插件化架构
 
-### Provider Refactors (9 areas)
-- **DNS**: 4 providers → registry
-- **Notify**: 6 channels → registry + Slack
-- **CI/CD**: 2 providers → registry
-- **Panel**: define interface → registry
-- **OAuth**: define interface → registry
-- **SSL**: define interface → ACME/Lego implementation
-- **Database**: registry + configurable connection pool
-- **Registry**: 2 providers → registry
-- **CommandExecutor**: already good, no changes
+| Phase | 内容 |
+|-------|------|
+| 2.1 | 通用注册表基础设施（`ProviderRegistry[T]` + `ConfigParser`） |
+| 2.2 | DNS 适配器重构（4 provider → registry） |
+| 2.3 | Notify 适配器重构（6 channel → registry + Slack） |
+| 2.4 | CI/CD + Registry 适配器重构 |
+| 2.5 | Panel 适配器重构（定义接口 → registry） |
+| 2.6 | OAuth 适配器重构（定义接口 → registry） |
+| 2.7 | SSL 适配器重构（定义接口 → ACME/Lego） |
+| 2.8 | Database 适配器重构（registry + 可配置连接池） |
+| 2.9 | 外部调用熔断器（Circuit Breaker + 降级策略） |
+| 2.10 | 许可证切换（MIT → BUSL-1.1） |
 
----
-
-## v1.3 — Deployment Enhancement
-
-### docker-compose Support
-- `DockerComposeDeployer` implementing Deployer interface
-- Frontend deployment mode selection
-
-### Multi-Environment
-- App `environment` field (production/staging/development)
-- Environment-scoped variables
-- Staging → Production promotion
-
-### MCP Tools
-- `exec_command` — run commands inside containers
-- `port_forward` — forward ports to local
-- `list_images` — list Docker images
-- `docker_compose_deploy` — compose deployment
-
-### Environment Variable Templates
-- Presets: MySQL, Redis, PostgreSQL, MongoDB, Nginx
-- User custom templates
-
-### Preflight Visualization
-- Port conflict detection
-- Disk space check
-- Memory requirement estimation
+**相关 Issue**: #41
 
 ---
 
-## v1.4 — Enterprise Features
+## 🚀 v1.3 — 部署能力增强
 
-### 2FA & Session Management
-- TOTP two-factor authentication
-- Active session list (view/kick devices)
-- Login history
+> 支持生产级部署策略
 
-### API Key Management
-- Create/revoke long-lived API keys
-- Key scope/permission control
-- Usage statistics
-- Frontend management page
+| Phase | 内容 |
+|-------|------|
+| 3.1 | docker-compose 部署支持 |
+| 3.2 | 多环境分离（Staging / Production / Development） |
+| 3.3 | MCP 工具补全（exec_command, port_forward, list_images） |
+| 3.4 | 环境变量模板（MySQL, Redis, PostgreSQL, MongoDB, Nginx） |
+| 3.5 | 部署前预检可视化（端口冲突、磁盘、内存） |
+| 3.6 | 缓存层（Redis: 权限、服务器状态、DNS 记录） |
+| 3.7 | WebSocket 多实例广播（Redis Pub/Sub） |
 
-### Credential Enhancement
-- Credential sharing/reference (one SSH key → multiple servers)
-- Credential version history
-- Credential grouping/tags
-- External secret manager integration (Vault, AWS SM)
-
-### Frontend Completion
-- Cluster management page
-- Registry management page
-- Plugin management page
-- Batch operations UI
-- Activity feed
-
-### Audit Enhancement
-- Audit log export (CSV/JSON)
-- Scheduled archival
-- Real-time audit notifications
-- Append-only immutable storage
+**相关 Issue**: #42
 
 ---
 
-## v1.5 — Notification & Alerting
+## 🏢 v1.4 — 企业级功能
 
-### Unified Notification Engine
-- Event bus: all operations emit structured events
-- Event types: deploy.success/failed, health.unhealthy, ssl.expiring, backup.completed, security.blocked, etc.
-- Event → channel routing rules (user-configurable)
-- Aggregation/deduplication (same event: once per 5 min)
-- Silence periods (maintenance windows)
+> 团队协作和企业安全
 
-### Notification Channels
+| Phase | 内容 |
+|-------|------|
+| 4.1 | 2FA / TOTP 二步验证 |
+| 4.2 | JWT Cookie 模式（httpOnly + Secure + Refresh Token） |
+| 4.3 | 活跃会话管理（查看/踢出设备 + 登录历史） |
+| 4.4 | API Key 管理（创建/撤销/权限/统计） |
+| 4.5 | 凭据增强（共享/引用、版本历史、分组标签） |
+| 4.6 | 前端补全（集群、Registry、插件、批量操作、活动流） |
+| 4.7 | 审计增强（导出、归档、实时通知、append-only） |
+| 4.8 | Onboarding 引导（首次登录流程 + 空状态提示 + Demo 应用） |
 
-| Channel | Priority |
-|---------|----------|
-| SMTP Email (HTML templates) | High |
-| Bark (iOS push) | High |
-| Slack | High |
-| WeCom Robot | Medium |
-| DingTalk Robot | Medium |
-| Feishu Robot | Medium |
-| SMS (Aliyun/Tencent Cloud) | Medium |
-| Telegram (improve templates) | Low |
-| Discord | Low |
-| Pushover | Low |
-| Webhook (enhanced) | Low |
-
-### Alert Rule Engine
-- Rule CRUD: trigger condition + channels + silence period + repeat interval
-- Conditions: CPU > 90%, memory > 85%, disk > 95%, container exit, HTTP non-200, SSL expiring
-- Severity levels: info / warning / critical
-- Alert history + acknowledge/silence
-
-### Notification Templates
-- Per-event-type message templates with variable substitution
-- Per-channel customizable templates
-- Variables: `{{.AppName}}`, `{{.ServerName}}`, `{{.Event}}`, `{{.Time}}`, `{{.Detail}}`
+**相关 Issue**: #43
 
 ---
 
-## v1.6 — Monitoring & Observability
+## 🔔 v1.5 — 通知与告警中心
 
-### Uptime Monitoring (UptimeRobot-like)
-- HTTP/HTTPS/TCP/Ping probes
-- Configurable intervals (30s / 1min / 5min)
-- Multi-region probes (optional)
-- Public status page
-- SLA calculation (99.9% uptime)
-- Response time charts
-- Certificate expiry monitoring
+> 统一通知引擎 + 智能告警
 
-### Heartbeat Detection
-- App/container heartbeat reporting
-- Timeout → auto alert
-- MCP tool: `report_heartbeat`
+| Phase | 内容 |
+|-------|------|
+| 5.1 | 事件总线（Event Bus + 结构化事件 + 路由规则） |
+| 5.2 | 通知渠道扩展（SMTP, Bark, Slack, 短信, 机器人模式） |
+| 5.3 | 告警规则引擎（条件 + 渠道 + 静默期 + 级别） |
+| 5.4 | 通知模板系统（变量替换 + 渠道自定义） |
+| 5.5 | 通知聚合/防风暴（去重 + 频率限制） |
+| 5.6 | 前端通知管理（渠道配置 + 规则管理 + 告警面板） |
 
-### Prometheus Metrics
-- `/metrics` endpoint
-- Metrics: deploy count/success/duration, container health, API request/latency/error, WebSocket connections, MCP tool calls
-- `prometheus/client_golang`
-
-### Dashboard TV (大屏看板)
-- Global overview (server status, app health, recent deploys, alert stats, SLA trends)
-- Auto-refresh (WebSocket push)
-- Dark theme
-- Embeddable via iframe
-
-### Monitoring Frontend
-- Server resource charts (CPU/memory/disk/network, real-time)
-- Container status matrix
-- Deploy frequency heatmap
-- Alert trend charts
+**相关 Issue**: #44
 
 ---
 
-## v1.7 — Ecosystem Integration
+## 📊 v1.6 — 监控与可观测性
 
-### OpenClaw (小龙虾) Integration
-- OpenClaw as external monitoring data source
-- Pull cluster status from OpenClaw
-- Display OpenClaw data in DeployPilot dashboard
-- Alert forwarding: OpenClaw → DeployPilot notification channels
+> 类 UptimeRobot + 大屏看板
 
-### Grafana Integration
-- Prometheus data source for Grafana
-- Pre-built dashboard JSON (one-click import)
-- DeployPilot as Grafana annotation provider
+| Phase | 内容 |
+|-------|------|
+| 6.1 | Uptime 监控（HTTP/TCP/Ping 探测 + 状态页面 + SLA） |
+| 6.2 | 心跳检测（应用上报 + 超时告警） |
+| 6.3 | Prometheus 指标导出（/metrics + 多维度指标） |
+| 6.4 | 大屏看板（Dashboard TV + WebSocket 推送 + 深色主题） |
+| 6.5 | 监控前端（资源图表 + 容器矩阵 + 部署热力图） |
 
-### Outbound Webhooks
-- Post-operation webhooks to external systems
-- Support Slack, Discord, Teams, custom URLs
-- Event filtering
-- HMAC-SHA256 signature verification
+**相关 Issue**: #45
 
-### API Platform
-- OAuth2 app registration (third-party access)
-- Enhanced Swagger docs
-- Per-API-key rate limiting
-- Webhook callback management
+---
 
-### Plugin System (Optional)
-- Plugin interface definition
-- Plugin lifecycle (install/enable/disable/uninstall)
-- Plugin marketplace (future)
-- Frontend plugin management page
+## 🔗 v1.7 — 生态集成
+
+> 与外部工具深度对接
+
+| Phase | 内容 |
+|-------|------|
+| 7.1 | OpenClaw（小龙虾）对接 |
+| 7.2 | Grafana 集成（Prometheus 数据源 + Dashboard JSON + Annotations） |
+| 7.3 | Webhook 出站（事件过滤 + HMAC 签名 + Slack/Discord/Teams） |
+| 7.4 | API 开放平台（OAuth2 应用注册 + Swagger 增强 + Rate Limiting） |
+| 7.5 | 插件系统（Plugin Interface + 生命周期管理 + 前端页面） |
+
+**相关 Issue**: #46
+
+---
+
+## 💎 v1.8 — 商业化与授权
+
+> OpenCore 模式 + License Key 系统
+
+| Phase | 内容 |
+|-------|------|
+| 8.1 | License 基础设施（RSA JWT + 验证中间件 + FeatureRegistry） |
+| 8.2 | License 管理页面（激活/续费/解绑 + 功能状态展示） |
+| 8.3 | 功能开关集成（API 402 + MCP license_required + 🔒 UI） |
+| 8.4 | 试用期系统（30 天 + 机器指纹 + 不可重置） |
+| 8.5 | 降级策略（Pro → Free 只读保留 + 数据导出） |
+| 8.6 | 商务功能（在线购买 + License 分发 API + 续费提醒） |
+
+**相关 Issue**: #47
+
+---
+
+## 🔒 v1.9 — 安全加固
+
+> 企业级安全标准
+
+| Phase | 内容 |
+|-------|------|
+| 9.1 | 审计日志自动验证（定时 HMAC 检查 + 篡改告警） |
+| 9.2 | IP 白名单（登录 + API 访问） |
+| 9.3 | 设备绑定（Token 绑定 User-Agent + IP + 指纹） |
+| 9.4 | 代码签名（二进制签名验证 + 防篡改） |
+| 9.5 | 密钥轮换（License RSA 密钥定期轮换 + Shamir's Secret Sharing） |
+
+**相关 Issue**: #48
+
+---
+
+## 🛠️ v1.10 — 工程质量
+
+> 可维护性和开发者体验
+
+| Phase | 内容 |
+|-------|------|
+| 10.1 | 数据库迁移策略（golang-migrate + 版本化 + 回滚） |
+| 10.2 | 测试体系（testcontainers + E2E + 覆盖率门禁 >80%） |
+| 10.3 | 本地开发环境（docker-compose.dev.yml + make dev + Mock 模式） |
+| 10.4 | 社区建设（SECURITY.md + CONTRIBUTORS.md + CODE_OF_CONDUCT.md） |
+| 10.5 | Changelog 自动化（Conventional Commits → CHANGELOG.md） |
+| 10.6 | API 版本管理（v1 → v2 演进计划 + 废弃过渡期） |
+| 10.7 | 性能基准测试（benchstat + CI 性能回归检测） |
+
+**相关 Issue**: #49
+
+---
+
+## 📅 时间线
+
+```
+2026 Q2 (当前)          2026 Q3              2026 Q4              2027 Q1              2027 Q2
+├── v1.1 安全与稳定性    ├── v1.3 部署增强     ├── v1.5 通知告警     ├── v1.7 生态集成     ├── v1.9 安全加固
+└── v1.2 适配器重构     └── v1.4 企业功能     └── v1.6 监控看板     └── v1.8 商业化      └── v1.10 工程质量
+```
+
+---
+
+## 🎯 成功指标
+
+| 指标 | v1.1 | v1.5 | v2.0 |
+|------|------|------|------|
+| GitHub Stars | 100 | 1,000 | 5,000 |
+| 安装量 | 500 | 10,000 | 100,000 |
+| 付费用户 | — | 100 | 1,000 |
+| MCP 工具数 | 52+ | 60+ | 80+ |
+| 适配器数 | 15 | 25 | 40+ |
+| CI 覆盖率 | 60% | 80% | 90% |
+| 社区贡献者 | 1 | 10 | 50 |
